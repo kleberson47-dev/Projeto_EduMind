@@ -29,6 +29,9 @@ from .views import (
     ProfessorLessonBlockListCreateView,
     ProfessorLessonSectionDetailUpdateView,
     ProfessorLessonSectionListCreateView,
+    ProfessorActivityQuestionsView,
+    ProfessorQuestionDetailView,
+    ProfessorQuestionListCreateView,
 )
 
 urlpatterns = [
@@ -55,6 +58,14 @@ urlpatterns = [
     # Define, uma única vez, o critério de distribuição de pontos do módulo.
     path("classrooms/<int:id>/modules/<int:module_id>/distribution/",
          ProfessorClassroomModuleDistributionView.as_view(), name="classrooms-professor-module-distribution"),
+    # Lista e cria questões no banco da turma dentro de um módulo específico.
+    path("classrooms/<int:id>/modules/<int:module_id>/questions/",
+         ProfessorQuestionListCreateView.as_view(),
+         name="classrooms-professor-module-questions"),
+    # Detalha, atualiza ou desativa logicamente uma questão de um módulo.
+    path("classrooms/<int:id>/modules/<int:module_id>/questions/<int:question_id>/",
+         ProfessorQuestionDetailView.as_view(),
+         name="classrooms-professor-module-question-detail"),
     # Lista e cria atividades da turma do professor.
     path("classrooms/<int:id>/activities/",
          ProfessorClassroomActivityListCreateView.as_view(), name="classrooms-professor-activities"),
@@ -67,6 +78,10 @@ urlpatterns = [
     # Publica uma atividade para os alunos.
     path("classrooms/<int:id>/activities/<int:activity_id>/publish/",
          ProfessorClassroomActivityPublishView.as_view(), name="classrooms-professor-activity-publish"),
+    # Lista, vincula e remove questões de uma atividade.
+    path("classrooms/<int:id>/activities/<int:activity_id>/questions/",
+         ProfessorActivityQuestionsView.as_view(),
+         name="classrooms-professor-activity-questions"),
     # Lista e cadastra materiais complementares da turma do professor.
     path("classrooms/<int:id>/materials/",
          ProfessorClassroomMaterialListCreateView.as_view(), name="classrooms-professor-materials"),

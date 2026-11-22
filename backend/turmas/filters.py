@@ -1,6 +1,6 @@
 import django_filters
 
-from .models import Activity, ClassroomMaterial, Module
+from .models import Activity, ClassroomMaterial, Module, Question
 
 
 # Filtros explícitos de módulos; o módulo é referenciado pelo id para não consultar a tabela de módulos.
@@ -28,3 +28,15 @@ class MaterialFilter(django_filters.FilterSet):
     class Meta:
         model = ClassroomMaterial
         fields = ["modulo", "ativo"]
+
+
+class QuestionFilter(django_filters.FilterSet):
+    modulo = django_filters.NumberFilter(field_name="modulo_id")
+    busca = django_filters.CharFilter(
+        field_name="enunciado",
+        lookup_expr="icontains",
+    )
+
+    class Meta:
+        model = Question
+        fields = ["modulo", "dificuldade", "ativo", "no_banco"]

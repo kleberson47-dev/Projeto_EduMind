@@ -11,6 +11,12 @@ from .grade_serializers import GradeSerializer
 from .lesson_serializers import LessonBlockSerializer, LessonSectionSerializer, LessonSerializer
 from .material_serializers import ClassroomMaterialSerializer
 from .module_serializers import DefinirModoDistribuicaoSerializer, ModuleSerializer
+from .question_serializers import (
+    ActivityCreateComQuestoesSerializer,
+    QuestionNestedSerializer,
+    QuestionParaResponderSerializer,
+    QuestionSerializer,
+)
 
 __all__ = [
     "ActivitySerializer",
@@ -27,4 +33,8 @@ __all__ = [
     "LessonSerializer",
     "ModuleSerializer",
     "ProfessorResumoSerializer",
+    "ActivityCreateComQuestoesSerializer",
+    "QuestionNestedSerializer",
+    "QuestionParaResponderSerializer",
+    "QuestionSerializer",
 ]

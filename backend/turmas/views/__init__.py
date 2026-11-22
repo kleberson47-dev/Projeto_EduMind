@@ -32,6 +32,11 @@ from .view_professor_atividades import (
     ProfessorClassroomModuleDistributionView,
     ProfessorClassroomModuleListCreateView,
 )
+from .view_professor_questoes import (
+    ProfessorActivityQuestionsView,
+    ProfessorQuestionDetailView,
+    ProfessorQuestionListCreateView,
+)
 
 __all__ = [
     "AlunoClassroomActivityListView",
@@ -62,4 +67,7 @@ __all__ = [
     "ProfessorLessonBlockListCreateView",
     "ProfessorLessonSectionDetailUpdateView",
     "ProfessorLessonSectionListCreateView",
+    "ProfessorActivityQuestionsView",
+    "ProfessorQuestionDetailView",
+    "ProfessorQuestionListCreateView",
 ]
