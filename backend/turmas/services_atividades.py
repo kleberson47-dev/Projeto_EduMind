@@ -1,8 +1,9 @@
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Max
+from django.utils import timezone
 
-from .models import Activity, Module
+from .models import Activity, Grade, Module, PrazoIndividual, Submission
 from .services_notas import peso_bloqueado, peso_para_nova_atividade
 
 RESULTADO_EXCLUIDA = "excluida"
@@ -172,3 +173,166 @@ def desativar_ou_excluir_atividade(atividade):
 
     atividade.delete()
     return RESULTADO_EXCLUIDA
+
+
+def calcular_status_lote(atividades, aluno):
+    """Calcula status e nota em lote, com uma consulta por tipo de dado."""
+    atividades = list(atividades)
+    if not atividades:
+        return {}
+
+    atividade_ids = [atividade.pk for atividade in atividades]
+    submissions = Submission.objects.filter(
+        atividade_id__in=atividade_ids,
+        aluno=aluno,
+    ).order_by("-tentativa")
+    grades = Grade.objects.filter(
+        atividade_id__in=atividade_ids,
+        aluno=aluno,
+        ativo=True,
+    )
+
+    submissao_por_atividade = {}
+    for submission in submissions:
+        submissao_por_atividade.setdefault(
+            submission.atividade_id,
+            submission,
+        )
+
+    nota_por_atividade = {
+        grade.atividade_id: grade
+        for grade in grades
+    }
+    hoje = timezone.localdate()
+
+    resultado = {}
+    for atividade in atividades:
+        submission = submissao_por_atividade.get(atividade.pk)
+        grade = nota_por_atividade.get(atividade.pk)
+
+        prazo = PrazoIndividual.objects.filter(
+            atividade=atividade,
+            aluno=aluno,
+        ).values_list("nova_data_entrega", flat=True).first()
+        prazo = prazo or atividade.data_entrega
+
+        if grade is not None:
+            status = "concluida"
+        elif (
+            submission is not None
+            and submission.status == Submission.STATUS_ENTREGUE
+            and submission.atrasada
+            and submission.decisao_atraso == Submission.DECISAO_PENDENTE
+        ):
+            status = "atrasada_aguardando_decisao"
+        elif (
+            submission is not None
+            and submission.status == Submission.STATUS_ENTREGUE
+        ):
+            status = "entregue"
+        elif (
+            submission is not None
+            and submission.status == Submission.STATUS_EM_ANDAMENTO
+        ):
+            status = "em_andamento"
+        elif prazo is not None and hoje > prazo:
+            status = "atraso"
+        else:
+            status = "pendente"
+
+        resultado[atividade.pk] = {
+            "status": status,
+            "nota": grade.valor if grade is not None else None,
+            "submission": submission,
+            "prazo_efetivo": prazo,
+        }
+    return resultado
+
+
+def agrupar_atividades_por_abas(atividades, aluno):
+    """Agrupa atividades em pendentes e concluídas usando dados em lote."""
+    atividades = list(atividades)
+    dados = calcular_status_lote(atividades, aluno)
+    pendentes = []
+    concluidas = []
+    for atividade in atividades:
+        item = dados[atividade.pk]
+        if item["status"] == "concluida":
+            concluidas.append(atividade)
+        else:
+            pendentes.append(atividade)
+    return {
+        "pendentes": pendentes,
+        "concluidas": concluidas,
+    }
+
+
+def listar_atividades_pendentes(atividades, aluno):
+    """Retorna apenas as atividades ainda não concluídas."""
+    return agrupar_atividades_por_abas(atividades, aluno)["pendentes"]
+
+
+def listar_atividades_concluidas(atividades, aluno):
+    """Retorna apenas as atividades já concluídas por Grade."""
+    return agrupar_atividades_por_abas(atividades, aluno)["concluidas"]
+
+
+def obter_resumo_atividades_turma(turma):
+    """Resume quantidade de atividades e entregas da turma para o professor."""
+    atividades = Activity.objects.filter(
+        turma=turma,
+        ativo=True,
+    )
+    return {
+        "total": atividades.count(),
+        "publicadas": atividades.filter(publicado=True).count(),
+        "pendentes_publicacao": atividades.filter(publicado=False).count(),
+        "entregas": Submission.objects.filter(
+            atividade__turma=turma,
+        ).count(),
+        "entregas_concluidas": Submission.objects.filter(
+            atividade__turma=turma,
+            status=Submission.STATUS_ENTREGUE,
+        ).count(),
+    }
+
+
+def obter_resumo_aluno(aluno, turma=None):
+    """Resume pendências, conclusões e próximos prazos do aluno."""
+    atividades = Activity.objects.filter(
+        ativo=True,
+        publicado=True,
+        turma__enrollments__aluno=aluno,
+        turma__enrollments__ativo=True,
+    )
+    if turma is not None:
+        atividades = atividades.filter(turma=turma)
+    atividades = list(atividades.distinct())
+    dados = calcular_status_lote(atividades, aluno)
+
+    pendentes = [
+        atividade
+        for atividade in atividades
+        if dados[atividade.pk]["status"] != "concluida"
+    ]
+    concluidas = [
+        atividade
+        for atividade in atividades
+        if dados[atividade.pk]["status"] == "concluida"
+    ]
+    proximos = [
+        {
+            "atividade_id": atividade.pk,
+            "titulo": atividade.titulo,
+            "prazo": dados[atividade.pk]["prazo_efetivo"],
+        }
+        for atividade in pendentes
+        if dados[atividade.pk]["prazo_efetivo"] is not None
+    ]
+    proximos.sort(key=lambda item: item["prazo"])
+
+    return {
+        "pendentes": len(pendentes),
+        "concluidas": len(concluidas),
+        "proximos_prazos": proximos[:5],
+    }

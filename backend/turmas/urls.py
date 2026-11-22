@@ -84,7 +84,7 @@ urlpatterns = [
          ProfessorClassroomActivityListCreateView.as_view(), name="classrooms-professor-activities"),
     # Lista as atividades publicadas e liberadas ao aluno dentro da turma.
     path("classrooms/<int:id>/activities/student/",
-         AlunoActivityStatusListView.as_view(), name="classrooms-student-activities"),
+         AlunoClassroomActivityListView.as_view(), name="classrooms-student-activities"),
     # Exibe uma atividade publicada com a entrega atual do aluno.
     path("classrooms/<int:id>/activities/<int:activity_id>/student/",
          AlunoActivityDetailView.as_view(),
