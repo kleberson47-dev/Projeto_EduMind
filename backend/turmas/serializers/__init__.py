@@ -17,6 +17,17 @@ from .question_serializers import (
     QuestionParaResponderSerializer,
     QuestionSerializer,
 )
+from .submission_serializers import (
+    DecisaoAtrasoSerializer,
+    PrazoIndividualSerializer,
+    ResponderRevisaoSerializer,
+    SalvarRespostasSerializer,
+    SolicitarRevisaoSerializer,
+    SubmissionIniciarResponseSerializer,
+    SubmissionProfessorSerializer,
+    SubmissionRevisaoSerializer,
+    TrabalhoEntregaSerializer,
+)
 
 __all__ = [
     "ActivitySerializer",
@@ -37,4 +48,13 @@ __all__ = [
     "QuestionNestedSerializer",
     "QuestionParaResponderSerializer",
     "QuestionSerializer",
+    "DecisaoAtrasoSerializer",
+    "PrazoIndividualSerializer",
+    "ResponderRevisaoSerializer",
+    "SalvarRespostasSerializer",
+    "SolicitarRevisaoSerializer",
+    "SubmissionIniciarResponseSerializer",
+    "SubmissionProfessorSerializer",
+    "SubmissionRevisaoSerializer",
+    "TrabalhoEntregaSerializer",
 ]

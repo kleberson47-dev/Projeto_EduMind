@@ -65,25 +65,32 @@ class GradeSerializer(serializers.ModelSerializer):
             if (
                 valor is not None
                 and atividade.peso is not None
-                and valor > atividade.peso
+                and (valor < 0 or valor > atividade.peso)
             ):
                 raise serializers.ValidationError(
-                    {"valor": f"A nota não pode ser maior que o peso da atividade ({atividade.peso})."}
+                    {"valor":
+                     f"A nota deve estar entre 0 e o peso da atividade ({atividade.peso})."}
+                )
+            if (
+                valor is not None
+                and atividade.peso is None
+                and (valor < 0 or valor > 10)
+            ):
+                raise serializers.ValidationError(
+                    {"valor": "A nota deve estar entre 0 e 10."}
                 )
 
         if aluno is not None and atividade is not None:
-            duplicadas = Grade.objects.filter(
-                aluno=aluno,
-                turma=turma,
-                atividade=atividade,
-            )
-            if self.instance is not None:
-                duplicadas = duplicadas.exclude(pk=self.instance.pk)
-
-            if duplicadas.exists():
-                raise serializers.ValidationError(
-                    "Já existe uma nota registrada para essa atividade deste aluno."
+            if self.instance is None:
+                duplicadas = Grade.objects.filter(
+                    aluno=aluno,
+                    turma=turma,
+                    atividade=atividade,
                 )
+                if duplicadas.exists():
+                    raise serializers.ValidationError(
+                        "Já existe uma nota registrada para essa atividade deste aluno."
+                    )
 
         return attrs
 
@@ -91,10 +98,6 @@ class GradeSerializer(serializers.ModelSerializer):
         if value < 0:
             raise serializers.ValidationError(
                 "A nota não pode ser menor que zero."
-            )
-        if value > 10:
-            raise serializers.ValidationError(
-                "A nota deve estar entre 0 e 10."
             )
         return value
 
@@ -105,3 +108,16 @@ class GradeSerializer(serializers.ModelSerializer):
 
         validated_data["turma"] = turma
         return Grade.objects.create(**validated_data)
+
+    def update(self, instance, validated_data):
+        if "valor" in validated_data:
+            if instance.valor_automatico is None:
+                instance.valor_automatico = instance.valor
+            instance.valor = validated_data["valor"]
+            instance.origem = "manual"
+        if "observacao" in validated_data:
+            instance.observacao = validated_data["observacao"]
+        if "ativo" in validated_data:
+            instance.ativo = validated_data["ativo"]
+        instance.save()
+        return instance

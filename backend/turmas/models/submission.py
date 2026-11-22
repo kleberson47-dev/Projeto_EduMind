@@ -107,9 +107,6 @@ class Submission(models.Model):
                 raise ValidationError(
                     "O aluno não está matriculado na turma da atividade.")
 
-        if self.revisao_solicitada and self.revisado_em is not None:
-            raise ValidationError(
-                "Uma revisão solicitada não pode estar simultaneamente concluída.")
 
 
 # Vincula uma questão da atividade à tentativa e guarda a resposta do aluno.

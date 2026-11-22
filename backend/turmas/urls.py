@@ -32,6 +32,19 @@ from .views import (
     ProfessorActivityQuestionsView,
     ProfessorQuestionDetailView,
     ProfessorQuestionListCreateView,
+    AlunoActivityAttemptAnswersView,
+    AlunoActivityAttemptStartView,
+    AlunoActivityAttemptSubmitView,
+    AlunoActivityDetailView,
+    AlunoActivityStatusListView,
+    AlunoActivitySubmissionDownloadView,
+    AlunoActivitySubmissionRevisionView,
+    AlunoActivityWorkSubmissionView,
+    ProfessorActivityPrazoIndividualView,
+    ProfessorActivitySubmissionListView,
+    ProfessorSubmissionDecisaoAtrasoView,
+    ProfessorSubmissionDownloadView,
+    ProfessorSubmissionResponderRevisaoView,
 )
 
 urlpatterns = [
@@ -71,7 +84,52 @@ urlpatterns = [
          ProfessorClassroomActivityListCreateView.as_view(), name="classrooms-professor-activities"),
     # Lista as atividades publicadas e liberadas ao aluno dentro da turma.
     path("classrooms/<int:id>/activities/student/",
-         AlunoClassroomActivityListView.as_view(), name="classrooms-student-activities"),
+         AlunoActivityStatusListView.as_view(), name="classrooms-student-activities"),
+    # Exibe uma atividade publicada com a entrega atual do aluno.
+    path("classrooms/<int:id>/activities/<int:activity_id>/student/",
+         AlunoActivityDetailView.as_view(),
+         name="classrooms-student-activity-detail"),
+    # Inicia uma tentativa da atividade.
+    path("classrooms/<int:id>/activities/<int:activity_id>/attempts/",
+         AlunoActivityAttemptStartView.as_view(),
+         name="classrooms-student-activity-attempt-start"),
+    # Salva ou entrega uma tentativa existente.
+    path("classrooms/<int:id>/activities/<int:activity_id>/attempts/<int:n>/answers/",
+         AlunoActivityAttemptAnswersView.as_view(),
+         name="classrooms-student-activity-attempt-answers"),
+    path("classrooms/<int:id>/activities/<int:activity_id>/attempts/<int:n>/submit/",
+         AlunoActivityAttemptSubmitView.as_view(),
+         name="classrooms-student-activity-attempt-submit"),
+    # Exibe o gabarito/liberação da tentativa concluída.
+    path("classrooms/<int:id>/activities/<int:activity_id>/attempts/<int:n>/review/",
+         AlunoActivitySubmissionRevisionView.as_view(),
+         name="classrooms-student-activity-attempt-review"),
+    # Envia uma entrega de trabalho.
+    path("classrooms/<int:id>/activities/<int:activity_id>/submissions/",
+         AlunoActivityWorkSubmissionView.as_view(),
+         name="classrooms-student-activity-work-submission"),
+    # Solicita revisão ou baixa a entrega de trabalho.
+    path("classrooms/<int:id>/activities/<int:activity_id>/submissions/<int:sid>/revision/",
+         AlunoActivitySubmissionRevisionView.as_view(),
+         name="classrooms-student-activity-submission-revision"),
+    path("classrooms/<int:id>/activities/<int:activity_id>/submissions/<int:sid>/download/",
+         AlunoActivitySubmissionDownloadView.as_view(),
+         name="classrooms-student-activity-submission-download"),
+    # Lista as entregas de uma atividade para o professor.
+    path("classrooms/<int:id>/activities/<int:activity_id>/submissions/professor/",
+         ProfessorActivitySubmissionListView.as_view(),
+         name="classrooms-professor-activity-submissions"),
+    # Responde revisão, decide atraso ou baixa uma entrega como professor.
+    path("classrooms/<int:id>/activities/<int:activity_id>/submissions/<int:sid>/feedback/",
+         ProfessorSubmissionResponderRevisaoView.as_view(),
+         name="classrooms-professor-submission-feedback"),
+    path("classrooms/<int:id>/activities/<int:activity_id>/submissions/<int:sid>/late-decision/",
+         ProfessorSubmissionDecisaoAtrasoView.as_view(),
+         name="classrooms-professor-submission-late-decision"),
+    # Concede prazo individual a um aluno.
+    path("classrooms/<int:id>/activities/<int:activity_id>/extensions/",
+         ProfessorActivityPrazoIndividualView.as_view(),
+         name="classrooms-professor-activity-extension"),
     # Detalha, atualiza e remove (ou desativa) uma atividade do professor.
     path("classrooms/<int:id>/activities/<int:activity_id>/",
          ProfessorClassroomActivityDetailView.as_view(), name="classrooms-professor-activity-detail"),
