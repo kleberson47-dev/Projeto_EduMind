@@ -203,6 +203,13 @@ def calcular_status_lote(atividades, aluno):
         grade.atividade_id: grade
         for grade in grades
     }
+    prazos_por_atividade = {
+        prazo.atividade_id: prazo.nova_data_entrega
+        for prazo in PrazoIndividual.objects.filter(
+            atividade_id__in=atividade_ids,
+            aluno=aluno,
+        )
+    }
     hoje = timezone.localdate()
 
     resultado = {}
@@ -210,11 +217,10 @@ def calcular_status_lote(atividades, aluno):
         submission = submissao_por_atividade.get(atividade.pk)
         grade = nota_por_atividade.get(atividade.pk)
 
-        prazo = PrazoIndividual.objects.filter(
-            atividade=atividade,
-            aluno=aluno,
-        ).values_list("nova_data_entrega", flat=True).first()
-        prazo = prazo or atividade.data_entrega
+        prazo = prazos_por_atividade.get(
+            atividade.pk,
+            atividade.data_entrega,
+        )
 
         if grade is not None:
             status = "concluida"

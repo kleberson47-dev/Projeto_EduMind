@@ -56,6 +56,13 @@ from .view_professor_entregas import (
     ProfessorSubmissionDownloadView,
     ProfessorSubmissionResponderRevisaoView,
 )
+from .view_resumos import (
+    AlunoActivityTabsView,
+    AlunoGradeSummaryView,
+    ProfessorClassroomSummaryView,
+    ProfessorSummaryView,
+    StudentSummaryView,
+)
 
 __all__ = [
     "AlunoClassroomActivityListView",
@@ -104,4 +111,9 @@ __all__ = [
     "ProfessorSubmissionDecisaoAtrasoView",
     "ProfessorSubmissionDownloadView",
     "ProfessorSubmissionResponderRevisaoView",
+    "AlunoActivityTabsView",
+    "AlunoGradeSummaryView",
+    "ProfessorClassroomSummaryView",
+    "ProfessorSummaryView",
+    "StudentSummaryView",
 ]

@@ -45,6 +45,11 @@ from .views import (
     ProfessorSubmissionDecisaoAtrasoView,
     ProfessorSubmissionDownloadView,
     ProfessorSubmissionResponderRevisaoView,
+    AlunoActivityTabsView,
+    AlunoGradeSummaryView,
+    ProfessorClassroomSummaryView,
+    ProfessorSummaryView,
+    StudentSummaryView,
 )
 
 urlpatterns = [
@@ -85,6 +90,10 @@ urlpatterns = [
     # Lista as atividades publicadas e liberadas ao aluno dentro da turma.
     path("classrooms/<int:id>/activities/student/",
          AlunoClassroomActivityListView.as_view(), name="classrooms-student-activities"),
+    # Agrupa as atividades do aluno em pendentes e concluídas.
+    path("classrooms/<int:id>/activities/student/tabs/",
+         AlunoActivityTabsView.as_view(),
+         name="classrooms-student-activity-tabs"),
     # Exibe uma atividade publicada com a entrega atual do aluno.
     path("classrooms/<int:id>/activities/<int:activity_id>/student/",
          AlunoActivityDetailView.as_view(),
@@ -188,4 +197,20 @@ urlpatterns = [
     # Lista as notas do aluno dentro da turma.
     path("classrooms/<int:id>/grades/student/",
          AlunoClassroomGradeListView.as_view(), name="classrooms-student-grades"),
+    # Exibe médias por unidade e média final da turma para o aluno.
+    path("classrooms/<int:id>/grades/student/summary/",
+         AlunoGradeSummaryView.as_view(),
+         name="classrooms-student-grades-summary"),
+    # Exibe o resumo geral da turma para o professor.
+    path("classrooms/<int:id>/summary/",
+         ProfessorClassroomSummaryView.as_view(),
+         name="classrooms-professor-summary"),
+    # Exibe o dashboard do aluno em todas as turmas.
+    path("student/summary/",
+         StudentSummaryView.as_view(),
+         name="student-summary"),
+    # Exibe o dashboard do professor em todas as turmas.
+    path("professor/summary/",
+         ProfessorSummaryView.as_view(),
+         name="professor-summary"),
 ]

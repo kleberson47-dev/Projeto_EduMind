@@ -72,3 +72,74 @@ class ActivitySerializer(serializers.ModelSerializer):
         validated_data.pop("modulo", None)
         with traduzir_erros_de_dominio():
             return atualizar_atividade(instance, validated_data)
+
+
+# Serializa uma atividade para o aluno com status e nota calculados em lote.
+class ActivityAlunoSerializer(serializers.ModelSerializer):
+    status = serializers.SerializerMethodField()
+    nota = serializers.SerializerMethodField()
+    prazo_efetivo = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Activity
+        fields = [
+            "id",
+            "titulo",
+            "descricao",
+            "tipo",
+            "pontuada",
+            "peso",
+            "data_inicio",
+            "data_entrega",
+            "prazo_efetivo",
+            "status",
+            "nota",
+            "modulo",
+            "ativo",
+        ]
+        read_only_fields = fields
+
+    def _dados_lote(self, obj):
+        dados = self.context.get("status_atividades")
+        if dados is not None:
+            return dados.get(obj.pk, {})
+        return {}
+
+    def get_status(self, obj):
+        return self._dados_lote(obj).get("status", "pendente")
+
+    def get_nota(self, obj):
+        nota = self._dados_lote(obj).get("nota")
+        return str(nota) if nota is not None else None
+
+    def get_prazo_efetivo(self, obj):
+        prazo = self._dados_lote(obj).get("prazo_efetivo")
+        return prazo
+
+
+# Representa a média de uma unidade e sua situação parcial.
+class ResumoMediaSerializer(serializers.Serializer):
+    modulo_id = serializers.IntegerField(required=False)
+    nome = serializers.CharField(required=False)
+    media = serializers.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        allow_null=True,
+    )
+    parcial = serializers.BooleanField()
+
+
+# Representa os totais de atividades e entregas da turma para o professor.
+class ResumoTurmaSerializer(serializers.Serializer):
+    total = serializers.IntegerField()
+    publicadas = serializers.IntegerField()
+    pendentes_publicacao = serializers.IntegerField()
+    entregas = serializers.IntegerField()
+    entregas_concluidas = serializers.IntegerField()
+
+
+# Representa o resumo de pendências e prazos de um aluno.
+class ResumoAlunoSerializer(serializers.Serializer):
+    pendentes = serializers.IntegerField()
+    concluidas = serializers.IntegerField()
+    proximos_prazos = serializers.ListField(child=serializers.DictField())

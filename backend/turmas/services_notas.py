@@ -185,8 +185,12 @@ def calcular_media_modulo(aluno, modulo):
     soma_pesos = Decimal("0")
     for atividade in corrigidas:
         grade = grades_por_atividade[atividade.pk]
-        peso = Decimal(str(atividade.peso))
-        soma_valores += Decimal(str(grade.valor))
+        peso = (
+            Decimal("10")
+            if modulo.modo_distribuicao == Module.DISTRIBUICAO_MEDIA
+            else Decimal(str(atividade.peso))
+        )
+        soma_valores += Decimal(str(grade.valor)) * peso
         soma_pesos += peso
 
     if soma_pesos <= 0:
@@ -195,7 +199,7 @@ def calcular_media_modulo(aluno, modulo):
             "parcial": parcial,
         }
 
-    media = soma_valores / soma_pesos * Decimal("10")
+    media = soma_valores / soma_pesos
     return {
         "media": arredondar_nota(media),
         "parcial": parcial,

@@ -1,4 +1,10 @@
-from .activity_serializers import ActivitySerializer
+from .activity_serializers import (
+    ActivityAlunoSerializer,
+    ActivitySerializer,
+    ResumoAlunoSerializer,
+    ResumoMediaSerializer,
+    ResumoTurmaSerializer,
+)
 from .classroom_serializers import (
     ClassroomCreateSerializer,
     ClassroomDetailSerializer,
@@ -31,6 +37,7 @@ from .submission_serializers import (
 
 __all__ = [
     "ActivitySerializer",
+    "ActivityAlunoSerializer",
     "ClassroomCreateSerializer",
     "ClassroomDetailSerializer",
     "ClassroomListSerializer",
@@ -57,4 +64,7 @@ __all__ = [
     "SubmissionProfessorSerializer",
     "SubmissionRevisaoSerializer",
     "TrabalhoEntregaSerializer",
+    "ResumoAlunoSerializer",
+    "ResumoMediaSerializer",
+    "ResumoTurmaSerializer",
 ]
