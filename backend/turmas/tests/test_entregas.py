@@ -7,7 +7,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase, TransactionTestCase
 from django.utils import timezone
 
-from .models import (
+from ..models import (
     Activity,
     ActivityQuestion,
     Classroom,
@@ -18,7 +18,7 @@ from .models import (
     Question,
     Submission,
 )
-from .services_entregas import (
+from ..services_entregas import (
     conceder_prazo,
     decidir_atraso,
     entregar_tentativa,
@@ -277,7 +277,7 @@ class EntregasServiceTests(BaseEntregasTestCase):
             status=Submission.STATUS_EM_ANDAMENTO,
             iniciada_em=timezone.now(),
         )
-        from .models import SubmissionAnswer
+        from ..models import SubmissionAnswer
         SubmissionAnswer.objects.create(
             submission=entrega,
             questao=questao,

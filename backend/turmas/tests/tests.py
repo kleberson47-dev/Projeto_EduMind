@@ -5,9 +5,9 @@ from django.test import TestCase
 from django.urls import reverse
 from rest_framework.test import APIClient
 
-from .models import Activity, Classroom, Enrollment, Grade, Module
-from .serializers.activity_serializers import ActivitySerializer
-from .serializers.grade_serializers import GradeSerializer
+from ..models import Activity, Classroom, Enrollment, Grade, Module
+from ..serializers.activity_serializers import ActivitySerializer
+from ..serializers.grade_serializers import GradeSerializer
 
 User = get_user_model()
 

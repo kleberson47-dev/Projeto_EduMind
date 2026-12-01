@@ -7,19 +7,19 @@ from django.test.utils import CaptureQueriesContext
 from django.db import connection
 from django.utils import timezone
 
-from .models import Activity, Classroom, Enrollment, Grade, Module
-from .serializers.activity_serializers import (
+from ..models import Activity, Classroom, Enrollment, Grade, Module
+from ..serializers.activity_serializers import (
     ActivityAlunoSerializer,
     ResumoAlunoSerializer,
     ResumoMediaSerializer,
     ResumoTurmaSerializer,
 )
-from .services_atividades import (
+from ..services_atividades import (
     calcular_status_lote,
     obter_resumo_aluno,
     obter_resumo_atividades_turma,
 )
-from .services_notas import (
+from ..services_notas import (
     arredondar_nota,
     calcular_media_final,
     calcular_media_modulo,

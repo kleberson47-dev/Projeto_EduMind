@@ -2,14 +2,14 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
 from rest_framework.test import APIClient
-from .models import Activity, ActivityQuestion, Classroom, Module, Question
-from .serializers.question_serializers import (
+from ..models import Activity, ActivityQuestion, Classroom, Module, Question
+from ..serializers.question_serializers import (
     ActivityCreateComQuestoesSerializer,
     QuestionNestedSerializer,
     QuestionParaResponderSerializer,
     QuestionSerializer,
 )
-from .services_questoes import (
+from ..services_questoes import (
     adicionar_questao_atividade,
     atualizar_questao,
     criar_questao,
@@ -19,7 +19,7 @@ from .services_questoes import (
     remover_questao_atividade,
     validar_publicacao_questoes,
 )
-from .filters import QuestionFilter
+from ..filters import QuestionFilter
 
 
 class ServicosQuestoesTestCase(TestCase):

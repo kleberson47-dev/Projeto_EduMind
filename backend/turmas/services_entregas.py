@@ -196,10 +196,24 @@ def _normalizar_respostas(respostas):
     """Converte os formatos de respostas aceitos em um mapa por questão."""
     normalizadas = {}
     if isinstance(respostas, dict):
-        for chave, valor in respostas.items():
-            if chave in ("questoes", "respostas"):
-                continue
-            normalizadas[str(chave)] = valor
+        itens = respostas.get("respostas")
+        if isinstance(itens, list):
+            for item in itens:
+                if not isinstance(item, dict):
+                    continue
+                questao_id = item.get("questao") or item.get("questao_id")
+                resposta = (
+                    item.get("resposta")
+                    or item.get("resposta_marcada")
+                    or item.get("texto")
+                )
+                if questao_id is not None:
+                    normalizadas[str(questao_id)] = resposta
+        else:
+            for chave, valor in respostas.items():
+                if chave in ("questoes", "respostas"):
+                    continue
+                normalizadas[str(chave)] = valor
     else:
         for item in respostas or []:
             if not isinstance(item, dict):
@@ -323,7 +337,12 @@ def entregar_tentativa(submission):
 
         valor = (Decimal(str(peso)) * Decimal(acertos) / Decimal(total))
         valor = arredondar_nota(valor)
-        _upsert_grade(submission, valor)
+        _upsert_grade(
+            submission,
+            valor,
+            origem="automatica",
+            valor_automatico=valor,
+        )
 
     return submission
 

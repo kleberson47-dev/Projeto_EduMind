@@ -4,8 +4,8 @@ from django.test import TestCase
 from django.urls import reverse
 from rest_framework.test import APIClient
 
-from .models import Classroom, Enrollment, Lesson, LessonBlock, LessonSection
-from .serializers.lesson_serializers import (
+from ..models import Classroom, Enrollment, Lesson, LessonBlock, LessonSection
+from ..serializers.lesson_serializers import (
     LessonBlockSerializer,
     LessonSectionSerializer,
     LessonSerializer,

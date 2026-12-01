@@ -15,7 +15,7 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from .models import (
+from ..models import (
     Activity,
     Classroom,
     ClassroomMaterial,
@@ -24,7 +24,7 @@ from .models import (
     Lesson,
     Module,
 )
-from .services_notas import (
+from ..services_notas import (
     anotar_pesos_distribuidos,
     arredondar_nota,
     definir_modo_distribuicao,
