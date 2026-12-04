@@ -23,6 +23,7 @@ from ..models import (
     Grade,
     Lesson,
     Module,
+    Question,
 )
 from ..services_notas import (
     anotar_pesos_distribuidos,
@@ -30,6 +31,7 @@ from ..services_notas import (
     definir_modo_distribuicao,
     peso_para_nova_atividade,
 )
+from ..services_questoes import criar_questao, montar_questoes_fixas
 
 User = get_user_model()
 SENHA = "senha-de-teste-123"
@@ -911,6 +913,19 @@ class AtividadeVisibilidadeTests(BaseAtividadesTestCase):
 
     def test_publicar_torna_a_atividade_visivel(self):
         prova = self.atividade(titulo="Prova")
+        questao = criar_questao(self.turma, self.modulo, {
+            "enunciado": "Quanto é 2 + 2?",
+            "alternativa_a": "3",
+            "alternativa_b": "4",
+            "alternativa_c": "",
+            "alternativa_d": "",
+            "alternativa_e": "",
+            "resposta_correta": "4",
+            "justificativa": "A soma é 4.",
+            "dificuldade": Question.DIFICULDADE_FACIL,
+            "no_banco": True,
+        })
+        montar_questoes_fixas(prova, [questao])
         self.login(self.professor)
 
         response = self.client.post(self.url(

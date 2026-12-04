@@ -1,5 +1,3 @@
-export type ActivityType = 'atividade' | 'trabalho' | 'prova' | 'material'
-
 export type LessonBlockType = 'texto' | 'imagem' | 'video' | 'tabela' | 'lista'
 
 export interface ProfessorSummary {
@@ -62,26 +60,6 @@ export interface JoinClassroomResponse {
   message: string
   classroom_id: number
   classroom_name: string
-}
-
-export interface Activity {
-  id: number
-  turma: number
-  titulo: string
-  descricao: string
-  tipo: ActivityType
-  data_entrega: string | null
-  ativo: boolean
-  created_at: string
-  updated_at: string
-}
-
-export interface CreateActivityRequest {
-  titulo: string
-  descricao?: string
-  tipo?: ActivityType
-  data_entrega?: string | null
-  ativo?: boolean
 }
 
 export interface Grade {

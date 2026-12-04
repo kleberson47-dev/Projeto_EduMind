@@ -6,10 +6,11 @@ from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.filters import SearchFilter
 from rest_framework.response import Response
 
-from ..filters import QuestionFilter
+from ..filters import QuestionFilter, QuestionGlobalFilter
 from ..models import Activity, Classroom, Module, Question
 from ..pagination import PaginacaoPadrao
 from ..serializers.question_serializers import (
+    QuestionGlobalSerializer,
     QuestionParaResponderSerializer,
     QuestionSerializer,
 )
@@ -25,6 +26,27 @@ def _resposta_de_regra(exc):
         {"detail": " ".join(exc.messages)},
         status=status.HTTP_400_BAD_REQUEST,
     )
+
+
+# Lista as questões de todas as turmas do professor, com filtros por turma, módulo e busca.
+class ProfessorQuestoesGlobaisView(generics.ListAPIView):
+    serializer_class = QuestionGlobalSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    pagination_class = PaginacaoPadrao
+    filter_backends = [DjangoFilterBackend, SearchFilter]
+    filterset_class = QuestionGlobalFilter
+    search_fields = ["enunciado", "alternativa_a", "alternativa_b",
+                     "alternativa_c", "alternativa_d", "alternativa_e"]
+
+    def get_queryset(self):
+        usuario = self.request.user
+        if getattr(usuario, "role", None) != "professor":
+            raise PermissionDenied("Apenas professores podem consultar o banco de questões.")
+
+        return Question.objects.filter(
+            turma__professor=usuario,
+            turma__ativo=True,
+        ).select_related("turma", "modulo").order_by("-created_at")
 
 
 class TurmaDoProfessorQuestoesMixin:

@@ -127,6 +127,7 @@ def _letras_alternativas(questao):
 
 def iniciar_tentativa(atividade, aluno):
     """Inicia ou retorna uma tentativa em andamento, com questões embaralhadas."""
+    finalizar_tentativa_expirada_do_aluno(atividade, aluno)
     pode_entregar(atividade, aluno)
 
     if atividade.tipo in (
@@ -233,6 +234,9 @@ def salvar_respostas(submission, respostas):
     """Valida e grava as alternativas marcadas em uma tentativa em andamento."""
     if submission.status != Submission.STATUS_EM_ANDAMENTO:
         raise ValidationError("A tentativa já foi entregue.")
+    if finalizar_tentativa_expirada(submission):
+        raise ValidationError(
+            "O prazo desta tentativa encerrou; ela foi entregue automaticamente.")
 
     normalizadas = _normalizar_respostas(respostas)
     with transaction.atomic():
@@ -298,6 +302,9 @@ def entregar_tentativa(submission):
     """Corrige uma tentativa, registra a entrega e cria ou atualiza a nota automática."""
     if submission.status == Submission.STATUS_ENTREGUE:
         raise ValidationError("Esta tentativa já foi entregue.")
+    if finalizar_tentativa_expirada(submission):
+        raise ValidationError(
+            "O prazo desta tentativa encerrou; ela foi entregue automaticamente.")
 
     pode_entregar(submission.atividade, submission.aluno)
 
@@ -347,53 +354,73 @@ def entregar_tentativa(submission):
     return submission
 
 
+def finalizar_tentativa_expirada_do_aluno(atividade, aluno):
+    """Corrige a tentativa em andamento do aluno quando o prazo dele já terminou."""
+    andamento = Submission.objects.filter(
+        atividade=atividade,
+        aluno=aluno,
+        status=Submission.STATUS_EM_ANDAMENTO,
+    ).first()
+    return andamento is not None and finalizar_tentativa_expirada(andamento)
+
+
+def finalizar_tentativa_expirada(submission):
+    """Corrige e entrega a tentativa em andamento se o prazo do aluno já terminou."""
+    if submission.status != Submission.STATUS_EM_ANDAMENTO:
+        return False
+    if not prazo_encerrado(submission.atividade, submission.aluno):
+        return False
+
+    try:
+        with transaction.atomic():
+            submission = Submission.objects.select_for_update().select_related(
+                "atividade",
+                "aluno",
+            ).get(pk=submission.pk)
+            if submission.status != Submission.STATUS_EM_ANDAMENTO:
+                return False
+            acertos, total = _corrigir_respostas(submission)
+            submission.status = Submission.STATUS_ENTREGUE
+            submission.entregue_em = timezone.now()
+            submission.atrasada = True
+            submission.decisao_atraso = Submission.DECISAO_PENDENTE
+            submission.full_clean()
+            submission.save(update_fields=[
+                "status",
+                "entregue_em",
+                "atrasada",
+                "decisao_atraso",
+                "updated_at",
+            ])
+            if submission.atividade.tipo != Activity.TIPO_LISTA or submission.atividade.pontuada:
+                peso = submission.atividade.peso
+                if peso is not None and total:
+                    valor = (
+                        Decimal(str(peso))
+                        * Decimal(acertos)
+                        / Decimal(total)
+                    )
+                    _upsert_grade(
+                        submission,
+                        arredondar_nota(valor),
+                    )
+    except ValidationError:
+        return False
+    return True
+
+
 def finalizar_tentativas_expiradas(atividade):
     """Corrige tentativas em andamento cujo prazo individual já terminou."""
-    hoje = timezone.localdate()
     submissions = Submission.objects.filter(
         atividade=atividade,
         status=Submission.STATUS_EM_ANDAMENTO,
-    ).select_related("aluno")
+    ).select_related("atividade", "aluno")
 
-    finalizadas = []
-    for submission in submissions:
-        prazo = prazo_efetivo(atividade, submission.aluno)
-        if prazo is not None and hoje > prazo:
-            try:
-                with transaction.atomic():
-                    submission = Submission.objects.select_for_update().select_related(
-                        "atividade",
-                        "aluno",
-                    ).get(pk=submission.pk)
-                    acertos, total = _corrigir_respostas(submission)
-                    submission.status = Submission.STATUS_ENTREGUE
-                    submission.entregue_em = timezone.now()
-                    submission.atrasada = True
-                    submission.decisao_atraso = Submission.DECISAO_PENDENTE
-                    submission.full_clean()
-                    submission.save(update_fields=[
-                        "status",
-                        "entregue_em",
-                        "atrasada",
-                        "decisao_atraso",
-                        "updated_at",
-                    ])
-                    if submission.atividade.tipo != Activity.TIPO_LISTA or submission.atividade.pontuada:
-                        peso = submission.atividade.peso
-                        if peso is not None and total:
-                            valor = (
-                                Decimal(str(peso))
-                                * Decimal(acertos)
-                                / Decimal(total)
-                            )
-                            _upsert_grade(
-                                submission,
-                                arredondar_nota(valor),
-                            )
-                finalizadas.append(submission)
-            except ValidationError:
-                continue
-    return finalizadas
+    return [
+        submission
+        for submission in submissions
+        if finalizar_tentativa_expirada(submission)
+    ]
 
 
 def entregar_trabalho(atividade, aluno, arquivo=None, texto=""):

@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
-from ..models import Classroom
+from ..models import Classroom, Enrollment
 from ..services import criar_turma_para_professor
 from .common_serializers import ProfessorResumoSerializer
 
@@ -99,6 +99,24 @@ class ClassroomDetailSerializer(serializers.ModelSerializer):
 
     def get_numero_alunos(self, obj):
         return obj.enrollments.filter(ativo=True).count()
+
+
+# Lista os alunos matriculados em uma turma para o professor.
+class ClassroomAlunoSerializer(serializers.ModelSerializer):
+    id = serializers.IntegerField(source="aluno.id", read_only=True)
+    nome = serializers.CharField(source="aluno.nome", read_only=True)
+    email = serializers.EmailField(source="aluno.email", read_only=True)
+
+    class Meta:
+        model = Enrollment
+        fields = [
+            "id",
+            "nome",
+            "email",
+            "ativo",
+            "data_entrada",
+        ]
+        read_only_fields = fields
 
 
 # Permite atualizar os dados básicos da turma pelo professor.

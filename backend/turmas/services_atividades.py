@@ -5,6 +5,7 @@ from django.utils import timezone
 
 from .models import Activity, Grade, Module, PrazoIndividual, Submission
 from .services_notas import peso_bloqueado, peso_para_nova_atividade
+from .services_questoes import validar_publicacao_questoes
 
 RESULTADO_EXCLUIDA = "excluida"
 RESULTADO_DESATIVADA = "desativada"
@@ -167,6 +168,9 @@ def publicar_atividade(atividade):
 
     if atividade.pontuada and atividade.peso is None:
         raise ValidationError("A atividade pontuada precisa ter um peso.")
+
+    if atividade.tipo in Activity.TIPOS_COM_QUESTOES:
+        validar_publicacao_questoes(atividade)
 
     atividade.full_clean()
     atividade.publicado = True

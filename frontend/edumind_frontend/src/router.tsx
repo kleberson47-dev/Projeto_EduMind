@@ -6,6 +6,7 @@ import { SuspenseLoader } from './components/SuspenseLoader/index'
 import { BaseLayout } from './layouts/BaseLayout'
 import { SidebarLayout } from './layouts/SidebarLayout'
 import { AuthMiddleware } from './middlewares/AuthMiddleware'
+import { PermissionMiddleware } from './middlewares/PermissionMiddleware'
 
 function loader<T extends object>(Component: ComponentType<T>) {
   return function LoadedComponent(props: T) {
@@ -79,44 +80,54 @@ export const appRouter = createBrowserRouter([
             element: <IndexAlunoPage />,
           },
           {
-            path: 'inicio_aluno',
-            element: <IndexAlunoPage />,
-          },
-          {
-            path: 'turmas-aluno',
-            element: <TurmasAlunoPage />,
-          },
-          {
-            path: 'inicio_professor',
-            element: <IndexProfessorPage />,
-          },
-          {
-            path: 'turmas-professor',
-            element: <TurmasProfessorPage />,
-          },
-          {
-            path: 'turmas-professor/:classroomId',
-            element: <DetalhesTurmaProfessorPage />,
-          },
-          {
-            path: 'turmas-professor/:classroomId/aulas',
-            element: <AulasProfessorPage />,
-          },
-          {
-            path: 'turmas-professor/:classroomId/aulas/:lessonId',
-            element: <DetalhesAulaProfessorPage />,
-          },
-          {
-            path: 'turmas-professor/:classroomId/aulas/:lessonId/visualizar',
-            element: <VisualizarAulaProfessorPage />,
-          },
-          {
-            path: 'turmas-professor/:classroomId/aulas/:lessonId/secoes/:sectionId',
-            element: <DetalhesSecaoProfessorPage />,
-          },
-          {
             path: 'editar-perfil',
             element: <EditarPerfilPage />,
+          },
+          {
+            element: <PermissionMiddleware allowedRoles={['aluno']} />,
+            children: [
+              {
+                path: 'inicio_aluno',
+                element: <IndexAlunoPage />,
+              },
+              {
+                path: 'turmas-aluno',
+                element: <TurmasAlunoPage />,
+              },
+            ],
+          },
+          {
+            element: <PermissionMiddleware allowedRoles={['professor']} />,
+            children: [
+              {
+                path: 'inicio_professor',
+                element: <IndexProfessorPage />,
+              },
+              {
+                path: 'turmas-professor',
+                element: <TurmasProfessorPage />,
+              },
+              {
+                path: 'turmas-professor/:classroomId',
+                element: <DetalhesTurmaProfessorPage />,
+              },
+              {
+                path: 'turmas-professor/:classroomId/aulas',
+                element: <AulasProfessorPage />,
+              },
+              {
+                path: 'turmas-professor/:classroomId/aulas/:lessonId',
+                element: <DetalhesAulaProfessorPage />,
+              },
+              {
+                path: 'turmas-professor/:classroomId/aulas/:lessonId/visualizar',
+                element: <VisualizarAulaProfessorPage />,
+              },
+              {
+                path: 'turmas-professor/:classroomId/aulas/:lessonId/secoes/:sectionId',
+                element: <DetalhesSecaoProfessorPage />,
+              },
+            ],
           },
         ],
       },

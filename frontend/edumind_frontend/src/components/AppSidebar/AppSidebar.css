@@ -1,0 +1,228 @@
+/* Professor */
+.professor-sidebar {
+  display: flex;
+  width: 252px;
+  min-height: 100svh;
+  flex: 0 0 252px;
+  flex-direction: column;
+  box-sizing: border-box;
+  border-right: 1px solid #d8e8f3;
+  background: #f7fbff;
+  padding: 26px 16px;
+}
+
+.professor-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 28px;
+}
+
+.professor-brand-mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 7px;
+  background: #1679c4;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.professor-brand-title {
+  color: #112d4e;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.professor-brand-subtitle {
+  margin-top: 2px;
+  color: #59809d;
+  font-size: 0.73rem;
+}
+
+.professor-sidebar-nav {
+  display: grid;
+  gap: 5px;
+}
+
+.professor-nav-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #4f6d89;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.professor-nav-item:hover {
+  background: #eaf5fb;
+  color: #176cae;
+}
+
+.professor-nav-item.active {
+  background: #dceff9;
+  color: #176cae;
+  font-weight: 800;
+}
+
+.professor-nav-icon {
+  display: grid;
+  width: 36px;
+  place-items: center;
+  color: #207fba;
+  font-size: 1.1rem;
+}
+
+.professor-assistant-card {
+  margin-top: auto;
+  border: 1px solid #cde6f3;
+  border-radius: 7px;
+  background: #eaf8fb;
+  padding: 15px;
+}
+
+.professor-assistant-title {
+  color: #1a5b86;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.professor-assistant-copy {
+  margin-top: 7px;
+  color: #52748d;
+  font-size: 0.77rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 760px) {
+  .professor-sidebar {
+    display: none;
+  }
+}
+
+/* Aluno: o box-sizing, a fonte e a sombra vinham da página do dashboard e agora ficam aqui. */
+.app-sidebar-aluno,
+.app-sidebar-aluno * {
+  box-sizing: border-box;
+}
+
+.app-sidebar-aluno {
+  width: 260px;
+  background: rgba(246, 250, 255, 0.82);
+  border-right: 1px solid rgba(148, 177, 206, 0.45);
+  padding: 18px 18px 24px;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.app-sidebar-aluno__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 22px;
+}
+
+.app-sidebar-aluno__brand-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #0da0e6, #0a78cf);
+  color: #fff;
+  font-size: 20px;
+  box-shadow: 0 10px 18px rgba(15, 120, 206, 0.22);
+}
+
+.app-sidebar-aluno__brand-title {
+  font-size: 2rem;
+  line-height: 1;
+  font-weight: 700;
+  color: #0b6cc4;
+}
+
+.app-sidebar-aluno__brand-subtitle {
+  margin-top: 4px;
+  color: #4a5f7d;
+  font-size: 0.92rem;
+}
+
+.app-sidebar-aluno__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.app-sidebar-aluno__item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #2d4861;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.02rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: 160ms ease;
+}
+
+.app-sidebar-aluno__item.active {
+  background: rgba(142, 198, 255, 0.28);
+  color: #0d6bbd;
+  box-shadow: inset 0 0 0 1px rgba(109, 166, 224, 0.2);
+}
+
+.app-sidebar-aluno__item:hover {
+  background: rgba(122, 183, 241, 0.12);
+}
+
+.app-sidebar-aluno__icon {
+  display: inline-flex;
+  width: 18px;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.app-sidebar-aluno__assistant {
+  margin-top: auto;
+  background: linear-gradient(135deg, #0e8fe2, #0d7cd9);
+  color: #fff;
+  border-radius: 16px;
+  padding: 18px 16px;
+  box-shadow: 0 14px 34px rgba(14, 39, 74, 0.08);
+}
+
+.app-sidebar-aluno__assistant-title {
+  font-weight: 800;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.app-sidebar-aluno__assistant-copy {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  opacity: 0.95;
+}
+
+@media (max-width: 1100px) {
+  .app-sidebar-aluno {
+    display: none;
+  }
+}

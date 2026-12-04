@@ -22,6 +22,7 @@ from .views import (
     ProfessorClassroomModuleDetailView,
     ProfessorClassroomModuleDistributionView,
     ProfessorClassroomModuleListCreateView,
+    ProfessorClassroomStudentListView,
     ProfessorLessonDetailUpdateView,
     ProfessorClassroomLessonListCreateView,
     ProfessorClassroomListCreateView,
@@ -32,6 +33,7 @@ from .views import (
     ProfessorActivityQuestionsView,
     ProfessorQuestionDetailView,
     ProfessorQuestionListCreateView,
+    ProfessorQuestoesGlobaisView,
     AlunoActivityAttemptAnswersView,
     AlunoActivityAttemptStartView,
     AlunoActivityAttemptSubmitView,
@@ -41,7 +43,9 @@ from .views import (
     AlunoActivitySubmissionRevisionView,
     AlunoActivityWorkSubmissionView,
     ProfessorActivityPrazoIndividualView,
+    ProfessorActivityGradeAdjustView,
     ProfessorActivitySubmissionListView,
+    ProfessorSubmissionCorrigirTrabalhoView,
     ProfessorSubmissionDecisaoAtrasoView,
     ProfessorSubmissionDownloadView,
     ProfessorSubmissionResponderRevisaoView,
@@ -86,6 +90,9 @@ urlpatterns = [
     path("classrooms/<int:id>/modules/<int:module_id>/questions/<int:question_id>/",
          ProfessorQuestionDetailView.as_view(),
          name="classrooms-professor-module-question-detail"),
+    # Lista os alunos ativos matriculados na turma do professor, com busca.
+    path("classrooms/<int:id>/students/",
+         ProfessorClassroomStudentListView.as_view(), name="classrooms-professor-students"),
     # Lista e cria atividades da turma do professor.
     path("classrooms/<int:id>/activities/",
          ProfessorClassroomActivityListCreateView.as_view(), name="classrooms-professor-activities"),
@@ -137,6 +144,14 @@ urlpatterns = [
     path("classrooms/<int:id>/activities/<int:activity_id>/submissions/<int:sid>/late-decision/",
          ProfessorSubmissionDecisaoAtrasoView.as_view(),
          name="classrooms-professor-submission-late-decision"),
+    # Corrige manualmente a nota de uma entrega de trabalho.
+    path("classrooms/<int:id>/activities/<int:activity_id>/submissions/<int:sid>/grade/",
+         ProfessorSubmissionCorrigirTrabalhoView.as_view(),
+         name="classrooms-professor-submission-grade"),
+    # Cria ou ajusta a nota de um aluno em uma atividade.
+    path("classrooms/<int:id>/activities/<int:activity_id>/grades/adjust/",
+         ProfessorActivityGradeAdjustView.as_view(),
+         name="classrooms-professor-activity-grade-adjust"),
     # Concede prazo individual a um aluno.
     path("classrooms/<int:id>/activities/<int:activity_id>/extensions/",
          ProfessorActivityPrazoIndividualView.as_view(),
@@ -219,6 +234,10 @@ urlpatterns = [
     path("student/activities/",
          AlunoAtividadesGlobaisView.as_view(),
          name="student-activities"),
+    # Lista as questões de todas as turmas do professor (filtros: turma, modulo, dificuldade, ativo, no_banco, busca).
+    path("professor/questions/",
+         ProfessorQuestoesGlobaisView.as_view(),
+         name="professor-questions"),
     # Lista as atividades de todas as turmas do professor (filtros: turma, modulo, tipo, publicado, ativo, data_entrega_de, data_entrega_ate).
     path("professor/activities/",
          ProfessorAtividadesGlobaisView.as_view(),

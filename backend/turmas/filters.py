@@ -62,3 +62,11 @@ class QuestionFilter(django_filters.FilterSet):
     class Meta:
         model = Question
         fields = ["modulo", "dificuldade", "ativo", "no_banco"]
+
+
+# Filtros da listagem global de questões do professor; inclui a turma.
+class QuestionGlobalFilter(QuestionFilter):
+    turma = django_filters.NumberFilter(field_name="turma_id")
+
+    class Meta(QuestionFilter.Meta):
+        fields = ["turma", *QuestionFilter.Meta.fields]

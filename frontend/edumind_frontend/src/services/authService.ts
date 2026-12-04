@@ -11,6 +11,7 @@ export async function login(payload: LoginRequest): Promise<AuthTokens> {
   return requestJson<AuthTokens>(API_ENDPOINTS.accounts.token, {
     method: 'POST',
     body: payload,
+    fallbackMessage: 'Informe Email ou Senha.',
   })
 }
 

@@ -24,6 +24,8 @@ class GradeSerializer(serializers.ModelSerializer):
             "turma",
             "atividade",
             "valor",
+            "valor_automatico",
+            "origem",
             "observacao",
             "ativo",
             "created_at",
@@ -32,6 +34,8 @@ class GradeSerializer(serializers.ModelSerializer):
         read_only_fields = [
             "id",
             "turma",
+            "valor_automatico",
+            "origem",
             "created_at",
             "updated_at",
         ]

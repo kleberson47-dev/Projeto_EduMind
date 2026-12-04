@@ -14,6 +14,7 @@ from .view_aluno import (
 from .view_professor import (
     ProfessorClassroomDetailView,
     ProfessorClassroomGradeListCreateView,
+    ProfessorClassroomStudentListView,
     ProfessorLessonDetailUpdateView,
     ProfessorClassroomLessonListCreateView,
     ProfessorClassroomListCreateView,
@@ -36,6 +37,7 @@ from .view_professor_questoes import (
     ProfessorActivityQuestionsView,
     ProfessorQuestionDetailView,
     ProfessorQuestionListCreateView,
+    ProfessorQuestoesGlobaisView,
 )
 from .view_aluno_atividades import (
     AlunoActivityAttemptAnswersView,
@@ -85,6 +87,7 @@ __all__ = [
     "ProfessorClassroomActivityPublishView",
     "ProfessorClassroomDetailView",
     "ProfessorClassroomGradeListCreateView",
+    "ProfessorClassroomStudentListView",
     "ProfessorClassroomMaterialDetailView",
     "ProfessorClassroomMaterialListCreateView",
     "ProfessorClassroomModuleDetailView",
@@ -100,6 +103,7 @@ __all__ = [
     "ProfessorActivityQuestionsView",
     "ProfessorQuestionDetailView",
     "ProfessorQuestionListCreateView",
+    "ProfessorQuestoesGlobaisView",
     "AlunoActivityAttemptAnswersView",
     "AlunoActivityAttemptStartView",
     "AlunoActivityAttemptSubmitView",

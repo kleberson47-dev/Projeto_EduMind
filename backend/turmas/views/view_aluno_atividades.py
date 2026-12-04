@@ -20,6 +20,7 @@ from ..serializers.submission_serializers import (
 from ..services_entregas import (
     entregar_tentativa,
     entregar_trabalho,
+    finalizar_tentativa_expirada_do_aluno,
     gabarito_liberado,
     iniciar_tentativa,
     salvar_respostas,
@@ -137,6 +138,7 @@ class AlunoActivityDetailView(
 
     def retrieve(self, request, *args, **kwargs):
         atividade = self.get_object()
+        finalizar_tentativa_expirada_do_aluno(atividade, request.user)
         dados = ActivitySerializer(
             atividade,
             context=self.get_serializer_context(),

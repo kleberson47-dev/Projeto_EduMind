@@ -9,6 +9,7 @@ from ..serializers.question_serializers import (
     QuestionParaResponderSerializer,
     QuestionSerializer,
 )
+from ..services_atividades import publicar_atividade
 from ..services_questoes import (
     adicionar_questao_atividade,
     atualizar_questao,
@@ -425,3 +426,65 @@ class ServicosQuestoesTestCase(TestCase):
                 [questao],
                 quantidade=2,
             )
+
+    def test_listagem_global_de_questoes_do_professor(self):
+        from django.contrib.auth import get_user_model
+
+        criar_questao(self.turma, self.modulo, self.dados_questao())
+        outro = get_user_model().objects.create_user(
+            email="outro-questoes@example.com",
+            password="senha",
+            nome="Outro Professor",
+            role="professor",
+        )
+        turma_outro = Classroom.objects.create(
+            professor=outro,
+            nome="Outra turma",
+            codigo_acesso="QUEST002",
+        )
+        modulo_outro = Module.objects.create(
+            turma=turma_outro,
+            nome="Outro módulo",
+            ordem=1,
+            modo_distribuicao=Module.DISTRIBUICAO_LIVRE,
+            ativo=True,
+        )
+        criar_questao(turma_outro, modulo_outro,
+                      self.dados_questao(enunciado="Questão alheia"))
+
+        url = reverse("professor-questions")
+        resposta = self.client.get(url)
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(resposta.data["count"], 1)
+        item = resposta.data["results"][0]
+        self.assertEqual(item["turma_nome"], "Turma questões")
+        self.assertEqual(item["modulo_nome"], "Módulo questões")
+
+        resposta = self.client.get(url, {"turma": self.turma.id, "busca": "2 + 2"})
+        self.assertEqual(resposta.data["count"], 1)
+
+        resposta = self.client.get(url, {"turma": turma_outro.id})
+        self.assertEqual(resposta.data["count"], 0)
+
+    def test_publicar_prova_exige_questoes_validas(self):
+        prova = Activity.objects.create(
+            turma=self.turma,
+            modulo=self.modulo,
+            titulo="Prova publicável",
+            tipo=Activity.TIPO_PROVA,
+            pontuada=True,
+            peso=2,
+            data_entrega="2030-01-31",
+        )
+        with self.assertRaises(ValidationError):
+            publicar_atividade(prova)
+
+        questao = criar_questao(
+            self.turma,
+            self.modulo,
+            self.dados_questao(no_banco=True),
+        )
+        montar_questoes_fixas(prova, [questao])
+
+        prova = publicar_atividade(prova)
+        self.assertTrue(prova.publicado)

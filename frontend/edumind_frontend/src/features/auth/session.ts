@@ -3,6 +3,8 @@ import {
   AUTH_REDIRECT_STORAGE_KEY,
   AUTH_REFRESH_STORAGE_KEY,
 } from '../../utils/auth'
+import { clearUser } from '../../utils/redux/reducers/authReducer'
+import { store } from '../../utils/redux/store'
 
 interface JwtPayload {
   exp?: number
@@ -33,6 +35,8 @@ export function setAuthSession(tokens: AuthTokens): void {
 export function clearAuthSession(): void {
   accessTokenInMemory = null
   window.sessionStorage.removeItem(AUTH_REFRESH_STORAGE_KEY)
+  // O usuário logado sai junto com a sessão, para o próximo login não herdar o papel anterior.
+  store.dispatch(clearUser())
 }
 
 export function getAccessToken(): string | null {

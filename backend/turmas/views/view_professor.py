@@ -1,9 +1,13 @@
 from django.core.exceptions import ValidationError
 from rest_framework import generics, permissions, status
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.filters import SearchFilter
 from rest_framework.response import Response
 
-from ..models import Classroom, Grade, Lesson, LessonBlock, LessonSection
+from ..models import Classroom, Enrollment, Grade, Lesson, LessonBlock, LessonSection
+from ..pagination import PaginacaoPadrao
 from ..serializers.classroom_serializers import (
+    ClassroomAlunoSerializer,
     ClassroomCreateSerializer,
     ClassroomDetailSerializer,
     ClassroomListSerializer,
@@ -135,6 +139,26 @@ class ProfessorClassroomGradeListCreateView(generics.ListCreateAPIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+# Lista os alunos ativos matriculados em uma turma do professor, com busca por nome ou e-mail.
+class ProfessorClassroomStudentListView(generics.ListAPIView):
+    serializer_class = ClassroomAlunoSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    pagination_class = PaginacaoPadrao
+    filter_backends = [SearchFilter]
+    search_fields = ["aluno__nome", "aluno__email"]
+
+    def get_queryset(self):
+        usuario = self.request.user
+        if getattr(usuario, "role", None) != "professor":
+            raise PermissionDenied("Apenas professores podem listar alunos da turma.")
+
+        return Enrollment.objects.filter(
+            turma_id=self.kwargs.get("id"),
+            turma__professor=usuario,
+            ativo=True,
+        ).select_related("aluno").order_by("aluno__nome")
 
 
 # Lista e cria aulas de uma turma pertencente ao professor logado.

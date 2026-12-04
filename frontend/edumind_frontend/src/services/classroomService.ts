@@ -1,8 +1,6 @@
 import type {
-  Activity,
   Classroom,
   ClassroomDetail,
-  CreateActivityRequest,
   CreateClassroomRequest,
   CreateGradeRequest,
   CreateLessonBlockRequest,
@@ -98,38 +96,6 @@ export async function deleteProfessorClassroom(
     API_ENDPOINTS.classrooms.professorDetail(classroomId),
     { method: 'DELETE', token },
   )
-}
-
-export async function getProfessorActivities(
-  classroomId: number,
-  token: string,
-): Promise<Activity[]> {
-  return requestJson<Activity[]>(API_ENDPOINTS.classrooms.professorActivities(classroomId), {
-    method: 'GET',
-    token,
-  })
-}
-
-export async function createActivity(
-  classroomId: number,
-  payload: CreateActivityRequest,
-  token: string,
-): Promise<Activity> {
-  return requestJson<Activity>(API_ENDPOINTS.classrooms.professorActivities(classroomId), {
-    method: 'POST',
-    body: payload,
-    token,
-  })
-}
-
-export async function getStudentActivities(
-  classroomId: number,
-  token: string,
-): Promise<Activity[]> {
-  return requestJson<Activity[]>(API_ENDPOINTS.classrooms.studentActivities(classroomId), {
-    method: 'GET',
-    token,
-  })
 }
 
 export async function getProfessorGrades(

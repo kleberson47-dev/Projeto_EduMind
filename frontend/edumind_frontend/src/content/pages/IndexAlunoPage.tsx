@@ -3,16 +3,10 @@ import { useNavigate } from 'react-router-dom'
 
 import type { User } from '../../models'
 import { getCurrentUser } from '../../services'
+import { AppSidebar } from '../../components'
 import { clearAuthSession, getAccessToken } from '../../features/auth'
 
 import './IndexAlunoPage.css'
-
-type NavItem = {
-  label: string
-  active?: boolean
-  icon: string
-  path?: string
-}
 
 type Stat = {
   label: string
@@ -26,14 +20,6 @@ type Deadline = {
   course: string
   deadline: string
 }
-
-const navItems: NavItem[] = [
-  { label: 'Inicio', active: true, icon: '▣' },
-  { label: 'Turmas', icon: '◫', path: '/app/turmas-aluno' },
-  { label: 'Agenda', icon: '◫' },
-  { label: 'Atividades', icon: '≋' },
-  { label: 'Configurações', icon: '⚙' },
-]
 
 const stats: Stat[] = [
   { label: 'Turmas matriculadas', value: '4', detail: 'neste semestre', icon: '▣' },
@@ -138,34 +124,7 @@ export default function IndexAlunoPage() {
 
   return (
     <div className="dashboard-aluno-page">
-      <aside className="dashboard-aluno-sidebar">
-        <div className="sidebar-brand" aria-label="Logo Edumind">
-          <div className="brand-mark">🔎</div>
-          <div>
-            <div className="brand-title">Edumind</div>
-            <div className="brand-subtitle">Área do aluno</div>
-          </div>
-        </div>
-
-        <nav className="sidebar-nav" aria-label="Menu lateral">
-          {navItems.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              className={item.active ? 'nav-item active' : 'nav-item'}
-              onClick={item.path ? () => navigate(item.path ?? '/') : undefined}
-            >
-              <span className="nav-icon">{item.icon}</span>
-              <span>{item.label}</span>
-            </button>
-          ))}
-        </nav>
-
-        <div className="assistant-card">
-          <div className="assistant-title">Assistente de Estudos IA</div>
-          <div className="assistant-copy">Tire dúvidas sobre suas disciplinas a qualquer momento.</div>
-        </div>
-      </aside>
+      <AppSidebar role="aluno" activeItem="inicio" />
 
       <main className="dashboard-aluno-main">
         <header className="dashboard-header">

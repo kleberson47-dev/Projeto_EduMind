@@ -157,6 +157,38 @@ class QuestionSerializer(serializers.ModelSerializer):
             return atualizar_questao(instance, validated_data)
 
 
+class QuestionGlobalSerializer(serializers.ModelSerializer):
+    turma_id = serializers.IntegerField(source="turma.id", read_only=True)
+    turma_nome = serializers.CharField(source="turma.nome", read_only=True)
+    modulo_id = serializers.IntegerField(source="modulo.id", read_only=True)
+    modulo_nome = serializers.CharField(source="modulo.nome", read_only=True)
+
+    class Meta:
+        model = Question
+        fields = [
+            "id",
+            "turma_id",
+            "turma_nome",
+            "modulo_id",
+            "modulo_nome",
+            "enunciado",
+            "alternativa_a",
+            "alternativa_b",
+            "alternativa_c",
+            "alternativa_d",
+            "alternativa_e",
+            "resposta_correta",
+            "justificativa",
+            "dificuldade",
+            "no_banco",
+            "atividade_origem",
+            "ativo",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = fields
+
+
 class QuestionParaResponderSerializer(serializers.ModelSerializer):
     class Meta:
         model = Question
