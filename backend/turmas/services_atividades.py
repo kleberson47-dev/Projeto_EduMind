@@ -1,6 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.db.models import Max
+from django.db.models import Count, Exists, Max, OuterRef
 from django.utils import timezone
 
 from .models import Activity, Grade, Module, PrazoIndividual, Submission
@@ -8,6 +8,16 @@ from .services_notas import peso_bloqueado, peso_para_nova_atividade
 
 RESULTADO_EXCLUIDA = "excluida"
 RESULTADO_DESATIVADA = "desativada"
+
+# Status possíveis de uma atividade para o aluno; usados também na validação do filtro da listagem global.
+STATUS_ATIVIDADE_ALUNO = (
+    "pendente",
+    "em_andamento",
+    "entregue",
+    "atraso",
+    "atrasada_aguardando_decisao",
+    "concluida",
+)
 
 # Campos que o professor pode informar; o restante (turma, módulo, publicação) é controlado pelos services.
 CAMPOS_EDITAVEIS = (
@@ -253,6 +263,56 @@ def calcular_status_lote(atividades, aluno):
             "prazo_efetivo": prazo,
         }
     return resultado
+
+
+def filtrar_atividades_por_status(atividades, dados_status, status):
+    """Mantém apenas as atividades cujo status calculado em lote é o informado."""
+    return [
+        atividade
+        for atividade in atividades
+        if dados_status[atividade.pk]["status"] == status
+    ]
+
+
+def contar_entregas_por_atividade(atividade_ids):
+    """Conta, em duas consultas, os alunos com entrega concluída e os que ainda aguardam nota."""
+    atividade_ids = list(atividade_ids)
+    contagens = {
+        atividade_id: {"total_entregas": 0, "entregas_a_corrigir": 0}
+        for atividade_id in atividade_ids
+    }
+    if not atividade_ids:
+        return contagens
+
+    entregues = Submission.objects.filter(
+        atividade_id__in=atividade_ids,
+        status=Submission.STATUS_ENTREGUE,
+    )
+    totais = (
+        entregues.order_by()
+        .values_list("atividade_id")
+        .annotate(total=Count("aluno", distinct=True))
+    )
+    for atividade_id, total in totais:
+        contagens[atividade_id]["total_entregas"] = total
+
+    sem_nota = entregues.filter(
+        ~Exists(
+            Grade.objects.filter(
+                aluno=OuterRef("aluno"),
+                atividade=OuterRef("atividade"),
+                ativo=True,
+            )
+        )
+    )
+    pendentes = (
+        sem_nota.order_by()
+        .values_list("atividade_id")
+        .annotate(total=Count("aluno", distinct=True))
+    )
+    for atividade_id, total in pendentes:
+        contagens[atividade_id]["entregas_a_corrigir"] = total
+    return contagens
 
 
 def agrupar_atividades_por_abas(atividades, aluno):

@@ -117,6 +117,59 @@ class ActivityAlunoSerializer(serializers.ModelSerializer):
         return prazo
 
 
+# Serializa a atividade na listagem global do aluno, incluindo a turma para a navegação.
+class ActivityAlunoGlobalSerializer(ActivityAlunoSerializer):
+    turma_nome = serializers.CharField(source="turma.nome", read_only=True)
+    modulo_nome = serializers.CharField(source="modulo.nome", read_only=True)
+
+    class Meta(ActivityAlunoSerializer.Meta):
+        fields = ActivityAlunoSerializer.Meta.fields + [
+            "turma",
+            "turma_nome",
+            "modulo_nome",
+        ]
+        read_only_fields = fields
+
+
+# Serializa a atividade na listagem global do professor, com as contagens de entregas vindas do contexto em lote.
+class ActivityProfessorGlobalSerializer(serializers.ModelSerializer):
+    turma_nome = serializers.CharField(source="turma.nome", read_only=True)
+    modulo_nome = serializers.CharField(source="modulo.nome", read_only=True)
+    total_entregas = serializers.SerializerMethodField()
+    entregas_a_corrigir = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Activity
+        fields = [
+            "id",
+            "titulo",
+            "tipo",
+            "pontuada",
+            "peso",
+            "data_inicio",
+            "data_entrega",
+            "publicado",
+            "ativo",
+            "turma",
+            "turma_nome",
+            "modulo",
+            "modulo_nome",
+            "total_entregas",
+            "entregas_a_corrigir",
+        ]
+        read_only_fields = fields
+
+    def _contagem(self, obj, campo):
+        contagens = self.context.get("contagens_entregas", {})
+        return contagens.get(obj.pk, {}).get(campo, 0)
+
+    def get_total_entregas(self, obj):
+        return self._contagem(obj, "total_entregas")
+
+    def get_entregas_a_corrigir(self, obj):
+        return self._contagem(obj, "entregas_a_corrigir")
+
+
 # Representa a média de uma unidade e sua situação parcial.
 class ResumoMediaSerializer(serializers.Serializer):
     modulo_id = serializers.IntegerField(required=False)

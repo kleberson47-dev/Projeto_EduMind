@@ -47,6 +47,10 @@ from .view_aluno_atividades import (
     AlunoActivitySubmissionRevisionView,
     AlunoActivityWorkSubmissionView,
 )
+from .view_atividades_globais import (
+    AlunoAtividadesGlobaisView,
+    ProfessorAtividadesGlobaisView,
+)
 from .view_professor_entregas import (
     ProfessorActivityGradeAdjustView,
     ProfessorActivityPrazoIndividualView,
@@ -116,4 +120,6 @@ __all__ = [
     "ProfessorClassroomSummaryView",
     "ProfessorSummaryView",
     "StudentSummaryView",
+    "AlunoAtividadesGlobaisView",
+    "ProfessorAtividadesGlobaisView",
 ]

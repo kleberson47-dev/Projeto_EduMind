@@ -30,6 +30,28 @@ class MaterialFilter(django_filters.FilterSet):
         fields = ["modulo", "ativo"]
 
 
+# Filtros da listagem global do professor: os mesmos da turma, mais a escolha da turma.
+class ActivityProfessorGlobalFilter(ActivityFilter):
+    turma = django_filters.NumberFilter(field_name="turma_id")
+
+    class Meta:
+        model = Activity
+        fields = ["turma", "modulo", "tipo", "pontuada", "publicado", "ativo"]
+
+
+# Filtros da listagem global do aluno; o prazo usa a anotação `prazo_efetivo_calculado` da view, que considera o prazo individual.
+class ActivityAlunoGlobalFilter(django_filters.FilterSet):
+    turma = django_filters.NumberFilter(field_name="turma_id")
+    prazo_de = django_filters.DateFilter(
+        field_name="prazo_efetivo_calculado", lookup_expr="gte")
+    prazo_ate = django_filters.DateFilter(
+        field_name="prazo_efetivo_calculado", lookup_expr="lte")
+
+    class Meta:
+        model = Activity
+        fields = ["turma", "tipo"]
+
+
 class QuestionFilter(django_filters.FilterSet):
     modulo = django_filters.NumberFilter(field_name="modulo_id")
     busca = django_filters.CharFilter(

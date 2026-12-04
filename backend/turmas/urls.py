@@ -50,6 +50,8 @@ from .views import (
     ProfessorClassroomSummaryView,
     ProfessorSummaryView,
     StudentSummaryView,
+    AlunoAtividadesGlobaisView,
+    ProfessorAtividadesGlobaisView,
 )
 
 urlpatterns = [
@@ -213,4 +215,12 @@ urlpatterns = [
     path("professor/summary/",
          ProfessorSummaryView.as_view(),
          name="professor-summary"),
+    # Lista as atividades do aluno em todas as turmas (filtros: turma, tipo, status, prazo_de, prazo_ate).
+    path("student/activities/",
+         AlunoAtividadesGlobaisView.as_view(),
+         name="student-activities"),
+    # Lista as atividades de todas as turmas do professor (filtros: turma, modulo, tipo, publicado, ativo, data_entrega_de, data_entrega_ate).
+    path("professor/activities/",
+         ProfessorAtividadesGlobaisView.as_view(),
+         name="professor-activities"),
 ]

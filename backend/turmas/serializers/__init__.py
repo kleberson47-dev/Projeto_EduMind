@@ -1,5 +1,7 @@
 from .activity_serializers import (
+    ActivityAlunoGlobalSerializer,
     ActivityAlunoSerializer,
+    ActivityProfessorGlobalSerializer,
     ActivitySerializer,
     ResumoAlunoSerializer,
     ResumoMediaSerializer,
@@ -38,6 +40,8 @@ from .submission_serializers import (
 __all__ = [
     "ActivitySerializer",
     "ActivityAlunoSerializer",
+    "ActivityAlunoGlobalSerializer",
+    "ActivityProfessorGlobalSerializer",
     "ClassroomCreateSerializer",
     "ClassroomDetailSerializer",
     "ClassroomListSerializer",
